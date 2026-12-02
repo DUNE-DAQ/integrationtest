@@ -218,7 +218,7 @@ def get_TR_trigger_types(h5_file):
     """
     Extracts all unique TR trigger types from a given HDF5 raw data file.
     Parameters:
-        h5_file: A raw data file opened with rawdatafilelibs.open().
+        h5_file: A raw data file opened with daqdatafilelibs.open().
     Returns:
         A set of integers representing the unique trigger types found in the file.
     """

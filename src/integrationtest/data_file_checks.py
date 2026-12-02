@@ -2,7 +2,7 @@ import datetime
 import h5py
 import os.path
 import re
-import rawdatafilelibs
+import daqdatafilelibs
 from integrationtest.data_file_check_utilities import (
     get_TC_types,
     get_trigger_type_string,
@@ -62,7 +62,7 @@ def sanity_check(datafile):
 
     # check that the trigger_type in the TriggerRecordHeader matches one of the
     # TriggerCandidates in the TC fragment
-    h5_file = rawdatafilelibs.open(datafile.name)
+    h5_file = daqdatafilelibs.open(datafile.name)
     records = h5_file.get_all_record_ids()
     for rec in records:
         trigger_type_string = get_trigger_type_string(h5_file, rec)
@@ -191,7 +191,7 @@ def check_fragment_count(datafile, params):
 
     "Checking that there are {params['expected_fragment_count']} {params['fragment_type_description']} fragments in each record in the file"
     passed=True
-    h5_file = rawdatafilelibs.open(datafile.name)
+    h5_file = daqdatafilelibs.open(datafile.name)
     records = h5_file.get_all_record_ids()
     for rec in records:
         trigger_type_string = get_trigger_type_string(h5_file, rec)
@@ -247,7 +247,7 @@ def check_fragment_sizes(datafile, params):
 
     "Checking that every {params['fragment_type_description']} fragment size is within its allowed range"
     passed=True
-    h5_file = rawdatafilelibs.open(datafile.name)
+    h5_file = daqdatafilelibs.open(datafile.name)
     records = h5_file.get_all_record_ids()
     for rec in records:
         trigger_type_string = get_trigger_type_string(h5_file, rec)
@@ -299,7 +299,7 @@ def check_fragment_error_flags(datafile, params):
 
     "Checking that every {params['fragment_type_description']} fragment size is within its allowed range"
     passed=True
-    h5_file = rawdatafilelibs.open(datafile.name)
+    h5_file = daqdatafilelibs.open(datafile.name)
     records = h5_file.get_all_record_ids()
     for rec in records:
         trigger_type_string = get_trigger_type_string(h5_file, rec)
@@ -340,7 +340,7 @@ def check_n_unique_sids(datafile, expected_sids_tp, expected_sids_ta, expected_s
         bool: True if all expected Source ID counts match, False otherwise.
     """
     passed=True
-    h5_file = rawdatafilelibs.open(datafile.name)
+    h5_file = daqdatafilelibs.open(datafile.name)
     records = h5_file.get_all_record_ids()
     all_sids_tps = set()
     all_sids_tas = set()
@@ -372,7 +372,7 @@ def check_tr_trigger_types(datafile, expected_tr_types_list):
     Returns:
         bool: True if TC types match, False otherwise
     """
-    h5_file = rawdatafilelibs.open(datafile.name)
+    h5_file = daqdatafilelibs.open(datafile.name)
     expected_tc_bits = convert_TR_strings_to_types(expected_tr_types_list)
     extracted_tr_types = get_TR_trigger_types(h5_file)
     unpacked_tr_types = unpack_TR_trigger_types(extracted_tr_types)
@@ -399,7 +399,7 @@ def check_tr_type_multiplicity(datafile, multi_required):
     Returns:
         bool: True if multiplicity matches expectation, False otherwise
     """
-    h5_file = rawdatafilelibs.open(datafile.name)
+    h5_file = daqdatafilelibs.open(datafile.name)
     extracted_tr_types = get_TR_trigger_types(h5_file)
     is_multi = check_multi_TR_type(extracted_tr_types)
     #print("TR TYPES MULTI CHECK!")
