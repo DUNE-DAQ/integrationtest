@@ -31,7 +31,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-v --tb=short --cov=integrationtest  # omitted --cov-report=html to avoid suppressing table to stdout
+addopts = "-v --tb=short --cov=integrationtest"  # omitted --cov-report=html to avoid suppressing table to stdout
 testpaths = ["tests"]
 
 [tool.coverage.run]
