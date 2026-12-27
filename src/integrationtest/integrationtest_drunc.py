@@ -213,10 +213,6 @@ def create_config_files(request, tmp_path_factory, check_system_resources):
     """
     integtest_params = request.param
 
-    #if isinstance(integtest_params, integtest_params_for_generated_dunedaq_config):
-    #    print("*** integtest_params is of type integtest_params_for_generated_dunedaq_config")
-    #if isinstance(integtest_params, integtest_params_for_predefined_dunedaq_config):
-    #    print("*** integtest_params is of type integtest_params_for_predefined_dunedaq_config")
     if not isinstance(integtest_params, integtest_params_for_generated_dunedaq_config) \
        and not isinstance(integtest_params, integtest_params_for_predefined_dunedaq_config):
         fail_msg = f"The integtest configuration object has an invalid type: {type(integtest_params)}"
@@ -251,6 +247,36 @@ def create_config_files(request, tmp_path_factory, check_system_resources):
     config_db = config_dir / "integtest-session-resolved.data.xml"
     temp_config_db = config_dir / "integtest-session.data.xml"
     logfile = tmp_path_factory.getbasetemp() / f"stdouterr{request.param_index}.txt"
+
+    # If pytests are being run in parallel, slightly stagger their startup
+    # to avoid resource contention on less-powerful computers.
+    if "popen-gw" in str(config_dir):
+        from datetime import datetime, timezone
+        import random
+        import re
+        import time
+        tmpdir = tmp_path_factory.getbasetemp()
+        debug_file = f"{tmpdir}/test_start_debug.txt"
+
+        worker_number = 0
+        pytest_confignum = 0
+        match = re.search(r"popen-gw(\d+).*config(\d+)", str(config_dir))
+        if match:
+            worker_number = int(match.group(1))
+            pytest_confignum = int(match.group(2))
+        if pytest_confignum == 0:
+            delay = worker_number * 3
+        else:
+            delay = 0
+
+        with open(debug_file, "a") as ff:
+            now_string = datetime.now(timezone.utc).strftime("%H:%M:%SZ")
+            print(f"*** {now_string} {config_dir} before sleep, delay={delay}", file=ff)
+            print(f" ** numbers: {worker_number} {pytest_confignum}", file=ff)
+        time.sleep(delay)
+        with open(debug_file, "a") as ff:
+            now_string = datetime.now(timezone.utc).strftime("%H:%M:%SZ")
+            print(f"*** {now_string} {config_dir} after sleep", file=ff)
 
     if isinstance(integtest_params, integtest_params_for_predefined_dunedaq_config):
         integtest_conf = integtest_params.predefined_config_db
